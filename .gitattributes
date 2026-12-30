@@ -1,0 +1,4 @@
+* text=auto eol=lf
+rfc/*.txt -text -whitespace
+iana/*.csv -text -whitespace
+licenses/*.txt -text -whitespace

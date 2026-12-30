@@ -1,0 +1,38 @@
+[
+  {
+    "id": "RSTP-TIMERS",
+    "layer": "l2",
+    "profile": "rstp",
+    "source": "ieee802.1q-2022",
+    "clause": "",
+    "behavior": "Check the expiry boundary and reset conditions of each modeled RSTP timer.",
+    "source_review": null,
+    "implementation": null,
+    "proof": null,
+    "test": null
+  },
+  {
+    "id": "RSTP-ROLES",
+    "layer": "l2",
+    "profile": "rstp",
+    "source": "ieee802.1q-2022",
+    "clause": "",
+    "behavior": "Check port role selection under competing information, ties and topology changes.",
+    "source_review": null,
+    "implementation": null,
+    "proof": null,
+    "test": null
+  },
+  {
+    "id": "RSTP-HANDSHAKE",
+    "layer": "l2",
+    "profile": "rstp",
+    "source": "ieee802.1q-2022",
+    "clause": "",
+    "behavior": "Check the prerequisites for Proposal and Agreement and the effect of stale or missing messages.",
+    "source_review": null,
+    "implementation": null,
+    "proof": null,
+    "test": null
+  }
+]
