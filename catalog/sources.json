@@ -1,0 +1,9 @@
+[
+  {"url":"https://datatracker.ietf.org/api/v1/doc/document/rfc8200/?format=json","sha256":"57624a12421b5ba17298c5c7222836f68283a8fd978ba188037cafff4dc4cd91"},
+  {"url":"https://datatracker.ietf.org/api/v1/doc/document/rfc9293/?format=json","sha256":"da765cde23c7e8c9ad26dac7761d453296316e44d68dd18463a29b2680a7e2df"},
+  {"url":"https://www.iana.org/assignments/protocol-numbers/protocol-numbers-1.csv","sha256":"ba37fe0a4e01e45fe172f212ade37b908f4d56bbab0be9a97423bcfb9b8271a9"},
+  {"url":"https://www.rfc-editor.org/api/v1/errata.json","sha256":"6153f8b4103771162421eb7f61dc30ee8c3710e31cb29ee37a76f62c08bcb666"},
+  {"url":"https://www.rfc-editor.org/rfc-index.xml","sha256":"5e4a2ec798cb2672c368c912a6de03d5398c279e273bb044d39f2cc7c8f36603"},
+  {"url":"https://www.rfc-editor.org/rfc/rfc8200.txt","sha256":"371ae3f133d562db5d6385e6def4ca9914c4f831be228ea7779fd28799c2f490"},
+  {"url":"https://www.rfc-editor.org/rfc/rfc9293.txt","sha256":"6d9ac8be4b0286f8c3d337addf442b2eb6a9b14e1366594ea7fbc273f93dc2d9"}
+]
