@@ -90,9 +90,25 @@ func TestTextOnly(t *testing.T) {
 	}
 }
 
+func TestProtocolNumbers(t *testing.T) {
+	if err := checkProtocolNumbers([][]string{{"0"}, {"1-254"}, {"255"}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, rows := range [][][]string{
+		{{"0"}}, {{"0-254"}}, {{"0-127"}, {"129-255"}},
+		{{"0-150"}, {"150-255"}}, {{"0-255"}, {"0"}},
+		{{"255-0"}}, {{"0-256"}}, {{"0-255-"}}, {{"-1"}}, {{"x"}},
+	} {
+		if checkProtocolNumbers(rows) == nil {
+			t.Errorf("accepted invalid registry %v", rows)
+		}
+	}
+}
+
 func TestIndependentEvidence(t *testing.T) {
 	sha := strings.Repeat("a", 40)
-	e := &Evidence{Symbol: "timer", SHA: sha, URL: "https://example.org/blob/" + sha + "/model", CI: "https://example.org/runs/1"}
+	const base = "https://github.com/example/project/blob/"
+	e := &Evidence{Symbol: "timer", SHA: sha, URL: base + sha + "/model#L1", CI: "https://example.org/runs/1"}
 	r := Requirement{ID: "timer", Implementation: e}
 	if err := r.validateEvidence(); err != nil {
 		t.Fatal(err)
@@ -102,6 +118,17 @@ func TestIndependentEvidence(t *testing.T) {
 		t.Error("review without clause")
 	}
 	r.Clause = "13"
+	for _, bad := range []string{
+		base + "main/model#" + sha, base + "main/model?ref=" + sha,
+		base + "main/blob/" + sha + "/model", base + sha + "/../main/model",
+		"https://example.org/group/project/-/blob/main/model#" + sha,
+	} {
+		e.URL = bad
+		if r.validateEvidence() == nil {
+			t.Errorf("accepted mutable artifact %s", bad)
+		}
+	}
+	e.URL = "https://example.org/group/subgroup/project/-/blob/" + sha + "/model"
 	if err := r.validateEvidence(); err != nil {
 		t.Fatal(err)
 	}
@@ -143,6 +170,11 @@ func TestRepeatSync(t *testing.T) {
 		t.Error("truncated feed accepted")
 	}
 	before := slices.Clone(a.manifest())
+	data[protocolURL] = []byte("Decimal,Keyword,Protocol,IPv6 Extension Header,Reference\n0,HOPOPT,IPv6 Hop-by-Hop Option,Y,[RFC 8200]\n")
+	if _, err := refresh(a, fetch); err == nil || !strings.Contains(err.Error(), "missing IANA") {
+		t.Errorf("truncated registry with valid new digest: %v", err)
+	}
+	data[protocolURL] = old[protocolFile]
 	data[rfcURL("rfc8200")] = []byte("changed upstream")
 	if _, err := refresh(a, fetch); err == nil {
 		t.Error("accepted new bytes under old pin")

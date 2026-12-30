@@ -9,6 +9,6 @@ A record identifies one behavior, its profile, the edition under review and the 
 | `proof` | Check the AnTT theorem, model revision, assumptions and proof result. |
 | `test` | Repeat the differential test of model and Go code on identical inputs, including boundaries and errors. |
 
-Each independent field starts as `null`. A record of evidence names a `symbol`, full Git commit `sha`, HTTPS `url` to the reviewed artifact at that SHA and HTTPS `ci` link to its run. The source review artifact is the versioned review note, with the official edition and clause recorded on the requirement. Cite only material approved for public release.
+Each independent field starts as `null`. A record of evidence names a `symbol`, full Git commit `sha`, HTTPS `url` to the reviewed artifact at that SHA and HTTPS `ci` link to its run. Use a GitHub file permalink containing `/blob/<sha>/<file>` or a GitLab file permalink containing `/-/blob/<sha>/<file>`. A line anchor may follow the file path. The source review artifact is the versioned review note, with the official edition and clause recorded on the requirement. Cite only material approved for public release.
 
 Coverage counts linked evidence separately for each field. A reviewer must inspect the cited result and scope before accepting a link. An offline structural check cannot validate a remote job or prove the theorem. An uncovered requirement remains in the denominator.

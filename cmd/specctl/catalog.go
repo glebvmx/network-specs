@@ -12,6 +12,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -208,10 +209,40 @@ func (s snapshot) catalog() (*Catalog, error) {
 		return nil, fmt.Errorf("invalid IANA protocol numbers registry")
 	}
 	c.Protocols = rows[1:]
+	if err := checkProtocolNumbers(c.Protocols); err != nil {
+		return nil, err
+	}
 	if err := c.validate(s); err != nil {
 		return nil, err
 	}
 	return &c, nil
+}
+
+// Unassigned ranges are part of the registry. Every 8-bit value must
+// appear exactly once, even when several numbers share a single row.
+func checkProtocolNumbers(rows [][]string) error {
+	var seen [256]bool
+	for _, row := range rows {
+		first, last, ranged := strings.Cut(row[0], "-")
+		if !ranged {
+			last = first
+		}
+		lo, err1 := strconv.ParseUint(first, 10, 8)
+		hi, err2 := strconv.ParseUint(last, 10, 8)
+		if err1 != nil || err2 != nil || lo > hi {
+			return fmt.Errorf("invalid IANA protocol range %q", row[0])
+		}
+		for n := lo; n <= hi; n++ {
+			if seen[n] {
+				return fmt.Errorf("duplicate IANA protocol number %d", n)
+			}
+			seen[n] = true
+		}
+	}
+	if n := slices.Index(seen[:], false); n >= 0 {
+		return fmt.Errorf("missing IANA protocol number %d", n)
+	}
+	return nil
 }
 
 var (
@@ -227,6 +258,22 @@ func secureLink(raw string) bool {
 	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && u.Path != ""
 }
 
+// The revision must be the ref of a file permalink. A SHA in the file
+// name, query or line anchor does not pin a branch.
+func pinnedArtifact(raw, sha string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || !secureLink(raw) || path.Clean(u.Path) != u.Path || strings.Contains(u.Path, "\\") || strings.Count(u.Path, "/") != strings.Count(u.EscapedPath(), "/") {
+		return false
+	}
+	parts := strings.Split(strings.TrimPrefix(u.EscapedPath(), "/"), "/")
+	if strings.EqualFold(u.Hostname(), "github.com") {
+		return len(parts) >= 5 && parts[2] == "blob" && parts[3] == sha
+	}
+	// GitLab may have several nested groups before the project.
+	i := slices.Index(parts, "-")
+	return i >= 2 && len(parts) >= i+4 && parts[i+1] == "blob" && parts[i+2] == sha
+}
+
 func (r Requirement) validateEvidence() error {
 	if r.SourceReview != nil && strings.TrimSpace(r.Clause) == "" {
 		return fmt.Errorf("%s: source review lacks a clause", r.ID)
@@ -235,7 +282,7 @@ func (r Requirement) validateEvidence() error {
 		if e == nil {
 			continue
 		}
-		if strings.TrimSpace(e.Symbol) == "" || !commitRE.MatchString(e.SHA) || e.SHA == strings.Repeat("0", 40) || !secureLink(e.URL) || !secureLink(e.CI) || !strings.Contains(e.URL, e.SHA) {
+		if strings.TrimSpace(e.Symbol) == "" || !commitRE.MatchString(e.SHA) || e.SHA == strings.Repeat("0", 40) || !pinnedArtifact(e.URL, e.SHA) || !secureLink(e.CI) {
 			return fmt.Errorf("%s: incomplete or unpinned %s evidence", r.ID, field)
 		}
 	}
