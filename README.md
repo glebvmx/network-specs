@@ -1,6 +1,6 @@
 # Network specifications
 
-[Русская версия](README.ru.md) · [Roadmap](ROADMAP.md) · [Sources](SOURCES.md) · [Licenses](LICENSES.md)
+[Roadmap](ROADMAP.md) · [Sources](SOURCES.md) · [Licenses](LICENSES.md)
 
 An offline reference for engineers building switches and network services from Layer 2 to Layer 7. Use the catalog to find a specification and its successors, then use a profile to see which behavior has actually been checked.
 
